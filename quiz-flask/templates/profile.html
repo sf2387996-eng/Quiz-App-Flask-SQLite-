@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - Quiz Master{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h1><i class="bi bi-person-circle"></i> My Profile</h1>
+        </div>
+    </div>
+
+    <!-- Profile Info -->
+    <div class="row">
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-body text-center">
+                    <div class="avatar-circle bg-primary text-white mx-auto mb-3">
+                        <i class="bi bi-person fs-1"></i>
+                    </div>
+                    <h4>{{ current_user.name }}</h4>
+                    <p class="text-muted">{{ current_user.email }}</p>
+                    <span class="badge bg-{{ 'danger' if current_user.role == 'admin' else 'primary' }}">
+                        {{ current_user.role|title }}
+                    </span>
+                    <hr>
+                    <p class="mb-1">
+                        <i class="bi bi-calendar"></i> Member since {{ current_user.created_at.strftime('%B %Y') }}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <!-- Statistics -->
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-graph-up"></i> Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h3 class="text-primary mb-0">{{ stats.total_quizzes }}</h3>
+                                <small class="text-muted">Quizzes Taken</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h3 class="text-success mb-0">{{ stats.total_score }}</h3>
+                                <small class="text-muted">Total Points</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h3 class="text-warning mb-0">{{ stats.badges }}</h3>
+                                <small class="text-muted">Badges</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h3 class="text-info mb-0">{{ stats.member_since.strftime('%b %Y') }}</h3>
+                                <small class="text-muted">Joined</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Best Scores -->
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-trophy"></i> Best Scores</h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if best_scores %}
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Quiz</th>
+                                        <th class="text-center">Score</th>
+                                        <th class="text-center">Percentage</th>
+                                        <th class="text-center">Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for score in best_scores %}
+                                        <tr>
+                                            <td>{{ score.quiz.title }}</td>
+                                            <td class="text-center">{{ score.score }} pts</td>
+                                            <td class="text-center">
+                                                <span class="badge bg-success">{{ score.percentage }}%</span>
+                                            </td>
+                                            <td class="text-center text-muted">
+                                                {{ score.completed_at.strftime('%b %d, %Y') }}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <p class="text-muted">No scores yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .avatar-circle {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+</style>
+{% endblock %}

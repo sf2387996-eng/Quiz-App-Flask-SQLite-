@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}{{ quiz.title }} - Quiz Master{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Quiz Info Card -->
+            <div class="card mb-4">
+                <div class="card-body text-center py-5">
+                    <span class="badge bg-primary mb-3">{{ quiz.category }}</span>
+                    <h2 class="mb-3">{{ quiz.title }}</h2>
+                    <p class="lead text-muted">{{ quiz.description }}</p>
+                    
+                    <div class="row g-4 mt-4">
+                        <div class="col-4">
+                            <div class="stat-box">
+                                <i class="bi bi-question-circle text-primary fs-1"></i>
+                                <h4 class="mt-2 mb-0">{{ question_count }}</h4>
+                                <small class="text-muted">Questions</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat-box">
+                                <i class="bi bi-clock text-warning fs-1"></i>
+                                <h4 class="mt-2 mb-0">{{ quiz.time_limit }}</h4>
+                                <small class="text-muted">Minutes</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat-box">
+                                <i class="bi bi-star text-success fs-1"></i>
+                                <h4 class="mt-2 mb-0">{{ question_count * 10 }}</h4>
+                                <small class="text-muted">Max Points</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Rules -->
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> Quiz Rules</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="mb-0">
+                        <li>Each question has only one correct answer</li>
+                        <li>You cannot go back to previous questions</li>
+                        <li>The quiz will auto-submit when time runs out</li>
+                        <li>Your score will be saved automatically</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Start Button -->
+            <div class="text-center">
+                <a href="{{ url_for('quiz.start', quiz_id=quiz.id) }}" class="btn btn-success btn-lg">
+                    <i class="bi bi-play-circle"></i> Start Quiz Now
+                </a>
+                <a href="{{ url_for('quiz.index') }}" class="btn btn-outline-secondary btn-lg ms-2">
+                    <i class="bi bi-arrow-left"></i> Back to Quizzes
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stat-box {
+        padding: 1rem;
+    }
+</style>
+{% endblock %}

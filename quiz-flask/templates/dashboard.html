@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Quiz Master{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Welcome Section -->
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="h3">
+                <i class="bi bi-house"></i> Welcome, {{ current_user.name }}!
+            </h1>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title text-white-50">Quizzes Taken</h6>
+                            <h2 class="mb-0">{{ stats.total_quizzes }}</h2>
+                        </div>
+                        <i class="bi bi-list-check fs-1 opacity-50"></i>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a href="{{ url_for('user.history') }}" class="text-white text-decoration-none">
+                        View History <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card bg-success text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title text-white-50">Total Score</h6>
+                            <h2 class="mb-0">{{ stats.total_score }}</h2>
+                        </div>
+                        <i class="bi bi-star fs-1 opacity-50"></i>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a href="{{ url_for('user.leaderboard') }}" class="text-white text-decoration-none">
+                        View Leaderboard <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card bg-info text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title text-white-50">Avg Score</h6>
+                            <h2 class="mb-0">{{ stats.avg_score }}</h2>
+                        </div>
+                        <i class="bi bi-graph-up fs-1 opacity-50"></i>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a href="{{ url_for('user.history') }}" class="text-white text-decoration-none">
+                        View Details <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card bg-warning text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title text-white-50">Badges</h6>
+                            <h2 class="mb-0">{{ stats.badges_count }}</h2>
+                        </div>
+                        <i class="bi bi-award fs-1 opacity-50"></i>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a href="{{ url_for('user.badges') }}" class="text-white text-decoration-none">
+                        View All <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Recent Activity -->
+        <div class="col-lg-8">
+            <div class="card h-100">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Activity</h5>
+                </div>
+                <div class="card-body">
+                    {% if results %}
+                        <div class="list-group list-group-flush">
+                            {% for result in results %}
+                                <a href="{{ url_for('quiz.result', result_id=result.id) }}" class="list-group-item list-group-item-action">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-1">{{ result.quiz.title }}</h6>
+                                            <small class="text-muted">{{ result.completed_at.strftime('%B %d, %Y at %I:%M %p') }}</small>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="badge bg-{{ 'success' if result.percentage >= 60 else 'danger' }} rounded-pill">
+                                                {{ result.percentage }}%
+                                            </span>
+                                            <br>
+                                            <small class="text-muted">{{ result.score }} pts</small>
+                                        </div>
+                                    </div>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-inbox fs-1 text-muted"></i>
+                            <p class="text-muted mt-2">No quiz attempts yet. Start a quiz!</p>
+                            <a href="{{ url_for('quiz.index') }}" class="btn btn-primary">
+                                <i class="bi bi-play"></i> Take a Quiz
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Badges & Quizzes -->
+        <div class="col-lg-4">
+            <!-- User Badges -->
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-award"></i> My Badges</h5>
+                </div>
+                <div class="card-body">
+                    {% if badges %}
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for user_badge in badges[:4] %}
+                                <div class="badge bg-warning text-dark p-2" title="{{ user_badge.badge.name }}">
+                                    <i class="bi bi-{{ user_badge.badge.icon }}"></i> {{ user_badge.badge.name }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                        {% if badges|length > 4 %}
+                            <a href="{{ url_for('user.badges') }}" class="btn btn-sm btn-link mt-2">View all</a>
+                        {% endif %}
+                    {% else %}
+                        <p class="text-muted mb-0">Complete quizzes to earn badges!</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Available Quizzes -->
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-play-circle"></i> Available Quizzes</h5>
+                </div>
+                <div class="card-body">
+                    {% if quizzes %}
+                        <div class="list-group list-group-flush">
+                            {% for quiz in quizzes %}
+                                <a href="{{ url_for('quiz.details', quiz_id=quiz.id) }}" class="list-group-item list-group-item-action">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-0">{{ quiz.title }}</h6>
+                                            <small class="text-muted">{{ quiz.total_questions }} questions</small>
+                                        </div>
+                                        <i class="bi bi-chevron-right"></i>
+                                    </div>
+                                </a>
+                            {% endfor %}
+                        </div>
+                        <a href="{{ url_for('quiz.index') }}" class="btn btn-sm btn-primary mt-3 w-100">View All Quizzes</a>
+                    {% else %}
+                        <p class="text-muted mb-0">No quizzes available.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

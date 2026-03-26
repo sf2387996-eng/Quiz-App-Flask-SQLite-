@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}My Badges - Quiz Master{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h1><i class="bi bi-award"></i> My Badges</h1>
+        </div>
+    </div>
+
+    <!-- Earned Badges -->
+    <div class="card mb-4">
+        <div class="card-header bg-white">
+            <h5 class="mb-0"><i class="bi bi-check-circle text-success"></i> Earned Badges ({{ earned_badges|length }})</h5>
+        </div>
+        <div class="card-body">
+            {% if earned_badges %}
+                <div class="row g-4">
+                    {% for user_badge in earned_badges %}
+                        <div class="col-md-4 col-lg-3">
+                            <div class="card h-100 border-warning">
+                                <div class="card-body text-center">
+                                    <div class="badge-circle bg-warning text-dark mx-auto mb-3">
+                                        <i class="bi bi-{{ user_badge.badge.icon }} fs-2"></i>
+                                    </div>
+                                    <h5 class="card-title">{{ user_badge.badge.name }}</h5>
+                                    <p class="card-text text-muted small">{{ user_badge.badge.description }}</p>
+                                    <small class="text-muted">
+                                        Earned: {{ user_badge.awarded_at.strftime('%B %d, %Y') }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-award fs-1 text-muted"></i>
+                    <p class="text-muted mt-2">No badges earned yet. Complete quizzes to earn badges!</p>
+                    <a href="{{ url_for('quiz.index') }}" class="btn btn-primary">
+                        <i class="bi bi-play"></i> Start Quiz
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Available Badges -->
+    {% if all_badges %}
+    <div class="card">
+        <div class="card-header bg-white">
+            <h5 class="mb-0"><i class="bi bi-collection"></i> All Badges</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-4">
+                {% for badge in all_badges %}
+                    <div class="col-md-4 col-lg-3">
+                        <div class="card h-100 {% if badge.id in earned_ids %}border-warning{% else %}border-secondary{% endif %}">
+                            <div class="card-body text-center">
+                                <div class="badge-circle {% if badge.id in earned_ids %}bg-warning text-dark{% else %}bg-secondary text-white{% endif %} mx-auto mb-3">
+                                    <i class="bi bi-{{ badge.icon }} fs-2"></i>
+                                </div>
+                                <h6 class="card-title">{{ badge.name }}</h6>
+                                <p class="card-text text-muted small">{{ badge.description }}</p>
+                                {% if badge.id in earned_ids %}
+                                    <span class="badge bg-success">Earned</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Locked</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .badge-circle {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+</style>
+{% endblock %}

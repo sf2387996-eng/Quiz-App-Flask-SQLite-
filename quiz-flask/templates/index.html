@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz Master - Home{% endblock %}
+
+{% block content %}
+<div class="hero-section bg-gradient text-white py-5">
+    <div class="container text-center">
+        <h1 class="display-4 mb-4">
+            <i class="bi bi-lightning-charge"></i> Welcome to Quiz Master
+        </h1>
+        <p class="lead mb-4">Challenge yourself with exciting quizzes and climb the leaderboard!</p>
+        
+        {% if not current_user.is_authenticated %}
+            <div class="mt-4">
+                <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg me-2">
+                    <i class="bi bi-person-plus"></i> Get Started
+                </a>
+                <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg">
+                    <i class="bi bi-box-arrow-in-right"></i> Login
+                </a>
+            </div>
+        {% else %}
+            <div class="mt-4">
+                <a href="{{ url_for('quiz.index') }}" class="btn btn-light btn-lg">
+                    <i class="bi bi-play-circle"></i> Start a Quiz
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="container my-5">
+    <!-- Features -->
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="bi bi-list-check feature-icon"></i>
+                    <h5 class="card-title">Multiple Categories</h5>
+                    <p class="card-text">Explore quizzes across various topics and difficulty levels.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="bi bi-trophy feature-icon"></i>
+                    <h5 class="card-title">Leaderboard</h5>
+                    <p class="card-text">Compete with other users and climb to the top of the rankings.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="bi bi-award feature-icon"></i>
+                    <h5 class="card-title">Earn Badges</h5>
+                    <p class="card-text">Collect achievements and badges as you progress.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Quizzes -->
+    <div class="mt-5">
+        <h2 class="mb-4"><i class="bi bi-clock-history"></i> Recent Quizzes</h2>
+        
+        {% if quizzes %}
+            <div class="row g-4">
+                {% for quiz in quizzes %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card quiz-card h-100">
+                            <div class="card-header bg-primary text-white">
+                                <span class="badge bg-light text-dark">{{ quiz.category }}</span>
+                            </div>
+                            <div class="card-body">
+                                <h5 class="card-title">{{ quiz.title }}</h5>
+                                <p class="card-text">{{ quiz.description[:100] }}{% if quiz.description|length > 100 %}...{% endif %}</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">
+                                        <i class="bi bi-question-circle"></i> {{ quiz.total_questions }} questions
+                                    </small>
+                                    <small class="text-muted">
+                                        <i class="bi bi-clock"></i> {{ quiz.time_limit }} min
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="card-footer bg-white">
+                                <a href="{{ url_for('quiz.details', quiz_id=quiz.id) }}" class="btn btn-outline-primary w-100">
+                                    View Quiz
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> No quizzes available yet. Check back soon!
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Top Performers -->
+    {% if top_users %}
+    <div class="mt-5">
+        <h2 class="mb-4"><i class="bi bi-star"></i> Top Performers</h2>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Rank</th>
+                        <th>User</th>
+                        <th>Quizzes</th>
+                        <th>Total Score</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in top_users[:5] %}
+                    <tr>
+                        <td>
+                            {% if loop.index == 1 %}
+                                <i class="bi bi-trophy-fill text-warning"></i>
+                            {% elif loop.index == 2 %}
+                                <i class="bi bi-trophy-fill text-secondary"></i>
+                            {% elif loop.index == 3 %}
+                                <i class="bi bi-trophy-fill" style="color: #CD7F32;"></i>
+                            {% else %}
+                                #{{ loop.index }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            <i class="bi bi-person-circle"></i> {{ user.name }}
+                        </td>
+                        <td>{{ user.quizzes_taken }}</td>
+                        <td><strong>{{ user.total_score }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

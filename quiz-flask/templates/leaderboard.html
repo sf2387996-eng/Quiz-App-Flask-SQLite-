@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Leaderboard - Quiz Master{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h1><i class="bi bi-trophy"></i> Leaderboard</h1>
+        </div>
+    </div>
+
+    <!-- User's Rank -->
+    {% if current_user.is_authenticated %}
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="mb-1">Your Ranking</h5>
+                    {% if user_rank %}
+                        <span class="badge bg-primary">Rank #{{ user_rank }}</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Not Ranked</span>
+                    {% endif %}
+                </div>
+                <div class="text-end">
+                    <h4 class="mb-0">{{ user_score }}</h4>
+                    <small class="text-muted">Total Points</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Top Performers -->
+    <div class="card">
+        <div class="card-header bg-white">
+            <h5 class="mb-0"><i class="bi bi-star"></i> Top Performers</h5>
+        </div>
+        <div class="card-body p-0">
+            {% if top_users %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center" style="width: 80px;">Rank</th>
+                                <th>User</th>
+                                <th class="text-center">Quizzes Taken</th>
+                                <th class="text-center">Avg Score</th>
+                                <th class="text-end">Total Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in top_users %}
+                                <tr class="{% if user.id == current_user.id %}table-primary{% endif %}">
+                                    <td class="text-center">
+                                        {% if loop.index == 1 %}
+                                            <i class="bi bi-trophy-fill text-warning fs-4"></i>
+                                        {% elif loop.index == 2 %}
+                                            <i class="bi bi-trophy-fill text-secondary fs-4"></i>
+                                        {% elif loop.index == 3 %}
+                                            <i class="bi bi-trophy-fill" style="color: #CD7F32;"></i>
+                                        {% else %}
+                                            <span class="badge bg-light text-dark">#{{ loop.index }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <i class="bi bi-person-circle"></i>
+                                        {{ user.name }}
+                                        {% if user.id == current_user.id %}
+                                            <span class="badge bg-info ms-2">You</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">{{ user.quizzes_taken }}</td>
+                                    <td class="text-center">{{ "%.1f"|format(user.avg_percentage) }}%</td>
+                                    <td class="text-end"><strong>{{ user.total_score }}</strong></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-inbox fs-1 text-muted"></i>
+                    <p class="text-muted mt-2">No data yet. Complete quizzes to appear on the leaderboard!</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Recent Achievements -->
+    {% if recent_badges %}
+    <div class="card mt-4">
+        <div class="card-header bg-white">
+            <h5 class="mb-0"><i class="bi bi-award"></i> Recent Achievements</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                {% for ub in recent_badges[:6] %}
+                    <div class="col-md-4 col-lg-3 mb-3">
+                        <div class="text-center">
+                            <div class="badge bg-warning text-dark p-2">
+                                <i class="bi bi-{{ ub.badge.icon }} fs-3"></i>
+                            </div>
+                            <p class="mt-2 mb-0 small"><strong>{{ ub.user.name }}</strong></p>
+                            <p class="mb-0 small text-muted">{{ ub.badge.name }}</p>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

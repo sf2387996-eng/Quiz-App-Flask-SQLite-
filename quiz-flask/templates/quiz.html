@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}{{ quiz.title }} - Quiz Master{% endblock %}
+
+{% block extra_css %}
+<style>
+    .quiz-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    .question-card {
+        border: 2px solid #e9ecef;
+        border-radius: 1rem;
+        transition: all 0.3s ease;
+    }
+    .question-card:hover {
+        border-color: #0d6efd;
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+    }
+    .option-btn {
+        width: 100%;
+        text-align: left;
+        padding: 1rem;
+        margin-bottom: 0.5rem;
+        border: 2px solid #dee2e6;
+        border-radius: 0.5rem;
+        transition: all 0.2s ease;
+    }
+    .option-btn:hover {
+        border-color: #0d6efd;
+        background-color: #f8f9fa;
+    }
+    .option-btn.selected {
+        border-color: #0d6efd;
+        background-color: #e7f1ff;
+    }
+    .option-letter {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 50%;
+        background-color: #e9ecef;
+        font-weight: bold;
+        margin-right: 0.75rem;
+    }
+    .selected .option-letter {
+        background-color: #0d6efd;
+        color: white;
+    }
+    .timer-display {
+        font-size: 1.5rem;
+        font-weight: bold;
+    }
+    .progress-bar-custom {
+        height: 0.5rem;
+        border-radius: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="quiz-container py-4">
+    <!-- Quiz Header -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h4 class="mb-1">{{ quiz.title }}</h4>
+                    <small class="text-muted">Question {{ current }} of {{ total }}</small>
+                </div>
+                <div class="text-end">
+                    <div id="timer" class="timer-display text-primary">
+                        <i class="bi bi-clock"></i> <span id="timeRemaining">{{ quiz.time_limit * 60 }}</span>s
+                    </div>
+                </div>
+            </div>
+            <!-- Progress Bar -->
+            <div class="progress mt-3 progress-bar-custom">
+                <div class="progress-bar bg-primary" role="progressbar" style="width: {{ (current / total) * 100 }}%"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Question Card -->
+    <div class="card question-card mb-4">
+        <div class="card-body p-4">
+            <h5 class="card-title mb-4">
+                <span class="badge bg-primary me-2">Q{{ current }}</span>
+                {{ question.question_text }}
+            </h5>
+            
+            <form id="answerForm">
+                <input type="hidden" name="question_id" value="{{ question.id }}">
+                
+                <div class="options">
+                    <button type="button" class="option-btn" data-option="A">
+                        <span class="option-letter">A</span>
+                        <span class="option-text">{{ question.option_a }}</span>
+                    </button>
+                    
+                    <button type="button" class="option-btn" data-option="B">
+                        <span class="option-letter">B</span>
+                        <span class="option-text">{{ question.option_b }}</span>
+                    </button>
+                    
+                    <button type="button" class="option-btn" data-option="C">
+                        <span class="option-letter">C</span>
+                        <span class="option-text">{{ question.option_c }}</span>
+                    </button>
+                    
+                    <button type="button" class="option-btn" data-option="D">
+                        <span class="option-letter">D</span>
+                        <span class="option-text">{{ question.option_d }}</span>
+                    </button>
+                </div>
+                
+                <input type="hidden" name="answer" id="selectedAnswer" value="">
+                
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" id="submitBtn" class="btn btn-primary btn-lg" disabled>
+                        <i class="bi bi-arrow-right"></i> Next Question
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Question Navigator -->
+    <div class="card">
+        <div class="card-body">
+            <small class="text-muted">Quick Navigate:</small>
+            <div class="d-flex flex-wrap gap-1 mt-2" id="questionNav">
+                <!-- Question numbers will be added dynamically -->
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/quiz.js') }}"></script>
+<script>
+    const quizId = {{ quiz.id }};
+    const totalQuestions = {{ total }};
+    const timeLimit = {{ quiz.time_limit * 60 }};
+</script>
+{% endblock %}

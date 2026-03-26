@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz Result - Quiz Master{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Result Card -->
+            <div class="card mb-4">
+                <div class="card-body text-center py-5">
+                    <!-- Score Circle -->
+                    <div class="mb-4">
+                        <div class="score-circle mx-auto 
+                            {% if result.percentage >= 80 %}bg-success
+                            {% elif result.percentage >= 60 %}bg-warning
+                            {% else %}bg-danger{% endif %} text-white">
+                            <div class="score-inner">
+                                <h2 class="mb-0">{{ result.percentage }}%</h2>
+                                <small>{{ result.correct_answers }}/{{ result.total_questions }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Result Message -->
+                    <h3 class="mb-3">
+                        {% if result.percentage >= 80 %}
+                            <i class="bi bi-trophy-fill text-warning"></i> Excellent!
+                        {% elif result.percentage >= 60 %}
+                            <i class="bi bi-emoji-smile text-success"></i> Good Job!
+                        {% elif result.percentage >= 40 %}
+                            <i class="bi bi-emoji-neutral text-warning"></i> Keep Practicing!
+                        {% else %}
+                            <i class="bi bi-emoji-frown text-danger"></i> Better Luck Next Time!
+                        {% endif %}
+                    </h3>
+                    
+                    <h4 class="text-muted">{{ result.quiz.title }}</h4>
+                </div>
+            </div>
+
+            <!-- Statistics -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-check-circle-fill text-success fs-1"></i>
+                            <h4 class="mt-2 mb-0">{{ result.correct_answers }}</h4>
+                            <small class="text-muted">Correct Answers</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-x-circle-fill text-danger fs-1"></i>
+                            <h4 class="mt-2 mb-0">{{ result.total_questions - result.correct_answers }}</h4>
+                            <small class="text-muted">Wrong Answers</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-clock-fill text-primary fs-1"></i>
+                            <h4 class="mt-2 mb-0">{{ result.time_taken // 60 }}m {{ result.time_taken % 60 }}s</h4>
+                            <small class="text-muted">Time Taken</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Score Details -->
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Score Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-borderless mb-0">
+                                <tr>
+                                    <td><strong>Total Score:</strong></td>
+                                    <td class="text-end">{{ result.score }} points</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Total Questions:</strong></td>
+                                    <td class="text-end">{{ result.total_questions }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-borderless mb-0">
+                                <tr>
+                                    <td><strong>Percentage:</strong></td>
+                                    <td class="text-end">{{ result.percentage }}%</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Completed:</strong></td>
+                                    <td class="text-end">{{ result.completed_at.strftime('%B %d, %Y at %I:%M %p') }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Badges Earned -->
+            {% if new_badges %}
+            <div class="card mb-4 border-warning">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0"><i class="bi bi-award"></i> Badges Earned!</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-3">
+                        {% for badge in new_badges %}
+                            <div class="text-center">
+                                <div class="badge bg-warning text-dark p-3">
+                                    <i class="bi bi-{{ badge.icon }} fs-1"></i>
+                                </div>
+                                <p class="mt-2 mb-0"><strong>{{ badge.name }}</strong></p>
+                                <small class="text-muted">{{ badge.description }}</small>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Actions -->
+            <div class="d-flex flex-wrap gap-2 justify-content-center">
+                <a href="{{ url_for('quiz.index') }}" class="btn btn-outline-primary">
+                    <i class="bi bi-list-check"></i> More Quizzes
+                </a>
+                <a href="{{ url_for('quiz.details', quiz_id=result.quiz_id) }}" class="btn btn-primary">
+                    <i class="bi bi-arrow-repeat"></i> Retake Quiz
+                </a>
+                <a href="{{ url_for('user.dashboard') }}" class="btn btn-secondary">
+                    <i class="bi bi-house"></i> Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .score-circle {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .score-inner {
+        text-align: center;
+    }
+</style>
+{% endblock %}
